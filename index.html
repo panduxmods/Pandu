@@ -814,3 +814,32 @@ animCSS();
 new MutationObserver(injectAnim).observe(document.body,{childList:true,subtree:true});
 if(AC.on&&!sessionStorage.getItem('enShown')){sessionStorage.setItem('enShown','1');playEntrance()}
 </script>
+
+<script>
+try{ab.remove()}catch{}
+[...document.querySelectorAll('button')].forEach(b=>{
+  if(b.textContent.trim()==='Admin'&&getComputedStyle(b).position==='fixed')b.remove();
+});
+function bukaAdmin(){
+  location.hash='admin';
+  try{go('admin')}catch{}
+  try{show('admin')}catch{}
+  setTimeout(()=>{
+    if(!/admin panel/i.test(document.body.innerText)&&typeof views!=='undefined'&&views.admin){
+      const m=document.querySelector('main')||document.body;
+      m.innerHTML=typeof views.admin==='function'?views.admin():views.admin;
+      try{injectAnim()}catch{}
+    }
+  },300);
+}
+let tapN=0,tapT=0;
+document.addEventListener('click',e=>{
+  const el=e.target.closest('h1,h2,.logo,header,nav');
+  if(!el||!/panduu/i.test(el.textContent))return;
+  const now=Date.now();
+  tapN=now-tapT<2500?tapN+1:1;
+  tapT=now;
+  if(tapN>=5){tapN=0;bukaAdmin()}
+},true);
+if(location.hash==='#admin')setTimeout(bukaAdmin,500);
+</script>
