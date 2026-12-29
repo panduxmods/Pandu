@@ -606,3 +606,84 @@ document.addEventListener('keydown',e=>{
   if(e.target.id==='mcari'&&e.key==='Enter'){e.preventDefault();doSearch()}
 });
 </script>
+
+<script>
+const auAudio=new Audio();let auMode=false,auHost='';
+async function auFetch(q){
+  try{
+    if(!auHost){const r=await fetch('https://api.audius.co');auHost=(await r.json()).data[0]}
+    const u=mq?`${auHost}/v1/tracks/search?query=${encodeURIComponent(q)}&limit=50&app_name=PanduuMOD`
+              :`${auHost}/v1/tracks/trending?limit=50&app_name=PanduuMOD`;
+    const j=await (await fetch(u)).json();
+    return (j.data||[]).filter(x=>x.is_streamable!==false&&x.duration>=45).map(x=>({
+      id:'au:'+x.id,t:x.title,a:(x.user?.name||'Audius')+' · Bebas Iklan',d:x.duration,
+      c:x.artwork?.['480x480']||x.artwork?.['150x150']||'',
+      stream:`${auHost}/v1/tracks/${x.id}/stream?app_name=PanduuMOD`}));
+  }catch{return[]}
+}
+load=async function(){
+  const n=++seq,q=mq||MC[mchip];
+  mst='load';mbody();
+  const [au,ytRes]=await Promise.allSettled([auFetch(q),(async()=>{
+    if(!key())return[];
+    const f=await api('search',{part:'snippet',type:'video',videoCategoryId:10,videoEmbeddable:'true',regionCode:'ID',maxResults:50,q});
+    const v=f.length?await api('videos',{part:'snippet,contentDetails,status',id:f.map(x=>x.id.videoId).join()}):[];
+    return v.filter(x=>x.status?.embeddable!==false)
+      .map(x=>({id:x.id,t:tidy(x.snippet.title),a:dec(x.snippet.channelTitle).replace(/ - Topic$/,''),d:dur(x.contentDetails.duration),c:x.snippet.thumbnails.medium.url}))
+      .filter(x=>x.d>=45);
+  })()]);
+  if(n!==seq)return;
+  const seen=new Set(),all=[...(au.value||[]),...(ytRes.value||[])];
+  mres=all.filter(x=>{const k=x.t.toLowerCase().replace(/[^a-z0-9]/g,'');return!seen.has(k)&&seen.add(k)});
+  mst=mres.length?'ok':'err';merr='Lagu tidak ditemukan di kedua sumber. Coba judul lain.';
+  const h=$('#mhead');
+  if(h)h.textContent=(mq?`Hasil pencarian "${mq}"`:`Playlist ${mchip}`)+` · ${mres.length} lagu · ${(au.value||[]).length} bebas iklan`;
+  mbody();
+};
+function playAu(){
+  const x=Q[qi];if(!x)return;
+  auMode=true;yt?.pauseVideo?.();
+  set('hist',[x,...get('hist',[]).filter(h=>h.id!==x.id)].slice(0,20));
+  const p=get('plays',{});p[x.id]=(p[x.id]||0)+1;set('plays',p);
+  document.body.classList.add('has-music');
+  auAudio.src=x.stream;auAudio.play().catch(()=>toast('Lagu ini gagal diputar, coba yang lain'));
+  playing=true;paint();mbody();
+}
+function auStep(d){
+  if(!Q.length)return;
+  qi=(qi+d+Q.length)%Q.length;
+  Q[qi].id.startsWith('au:')?playAu():(auMode=false,auAudio.pause(),playAt(qi));
+}
+auAudio.addEventListener('ended',()=>{if(rep){auAudio.currentTime=0;auAudio.play()}else auStep(1)});
+auAudio.addEventListener('pause',()=>{if(auMode){playing=false;paint()}});
+auAudio.addEventListener('play',()=>{if(auMode){playing=true;paint()}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-m]');if(!b)return;
+  const m=b.dataset.m,x=shown[b.dataset.v]?.[+b.dataset.i];
+  if(m==='play'&&x){
+    if(x.id.startsWith('au:')){
+      e.stopPropagation();e.preventDefault();
+      if(b.dataset.v==='q'){qi=qi+1+ +b.dataset.i}else{base=[...shown[b.dataset.v]];Q=[...base];qi=+b.dataset.i;if(shuf)order()}
+      playAu();
+    }else{auMode=false;auAudio.pause()}
+    return;
+  }
+  if(!auMode)return;
+  if(m==='toggle'){e.stopPropagation();auAudio.paused?auAudio.play():auAudio.pause()}
+  else if(m==='step1'){e.stopPropagation();auStep(1)}
+  else if(m==='prev'){e.stopPropagation();auAudio.currentTime>3?auAudio.currentTime=0:auStep(-1)}
+  else if(m==='shuf'){e.stopPropagation();shuf=!shuf;order();paint()}
+  else if(m==='rep'){e.stopPropagation();rep=!rep;paint()}
+  else if(m==='stop'){e.stopPropagation();auAudio.pause();auMode=false;playing=false;document.body.classList.remove('has-music','full','playing')}
+},true);
+document.addEventListener('change',e=>{
+  if(e.target.id==='seek2'&&auMode&&auAudio.duration){
+    e.stopPropagation();auAudio.currentTime=e.target.value/1000*auAudio.duration;drag=false;
+  }
+},true);
+setInterval(()=>{
+  const s=$('#seek2');if(!s||!auMode||drag||!auAudio.duration)return;
+  s.value=auAudio.currentTime/auAudio.duration*1000;
+  $('#now2').textContent=clock(auAudio.currentTime);$('#len2').textContent=clock(auAudio.duration);
+},500);
+    </script>
