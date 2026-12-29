@@ -751,3 +751,66 @@ load=async function(){
 mst='idle';mres=[];Q=Q.filter(x=>!String(x.id).startsWith('au:'));base=base.filter(x=>!String(x.id).startsWith('au:'));
 if(location.hash.includes('musik'))load();
 </script>
+
+<script>
+const EN=['Zoom Sinematik','Tirai Cahaya','Pintu Terbuka','Layar Terbelah','Iris Kamera','Fokus Lensa','Sapuan Cahaya','Kilat Lembut','Pudar Film','Judul Film','Aurora','Kabut Terbuka','Bintang Jatuh','Matahari Terbit','Ombak','Hujan Reda','Salju Turun','Awan Terbuka','Petir','Pelangi','Portal','Lubang Hitam','Galaksi Berputar','Warp Speed','Planet Muncul','Nebula','Komet','Orbit','Supernova','Gravitasi','Pecah Kaca','Kaca Cair','Tinta Menyebar','Asap','Api Menyala','Es Mencair','Pasir Berterbangan','Gelembung','Riak Air','Daun Berguguran','Glitch','Sirkuit Menyala','Pemindaian','Hologram','Kode Matrix','Neon Menyala','Partikel Menyatu','Gelombang Suara','Kubus 3D','Ledakan Konfeti'];
+const UI=['Fade Lembut','Slide Kiri','Slide Kanan','Slide Bawah','Zoom Masuk','Zoom Sinematik','Putar Halus','Blur Masuk','Kaca Cair','Tirai Terbuka','Muncul Berurutan','Melayang','Membal Lembut','Skala Sentuh','Miring 3D','Parallax','Bayangan Hidup','Garis Cahaya','Riak Air','Magnet','Aurora','Gradien Mengalir','Partikel Bintang','Partikel Debu','Gelombang','Kabut','Hujan Halus','Salju','Gelembung','Denyut Neon','Riak Klik','Glow Neon','Geser Indikator','Ikon Membal','Menu Meluncur','Lencana Berdenyut','Saklar Cair','Bilah Mengembang','Teks Mengetik','Angka Berhitung','Glass Blur','Hologram','Glitch Halus','Api Kecil','Petir','Pelangi','Cermin','Kedalaman 3D','Putaran Kubus','Ledakan Konfeti'];
+const EASE=['cubic-bezier(.22,1,.36,1)','cubic-bezier(.34,1.56,.64,1)','cubic-bezier(.16,1,.3,1)','cubic-bezier(.68,-.55,.27,1.55)'];
+let AC=JSON.parse(localStorage.getItem('animCfg')||'{"en":0,"ui":10,"sp":1,"ez":0,"on":1}');
+const tf=i=>{
+  const x=[0,-70,70,0,0,-50,50,-90,90,0][i%10],y=[40,0,0,80,-60,50,50,0,0,-40][i%10];
+  const s=[.6,1,1,.85,1.6,.7,.7,.9,.9,1.3][i%10],r=[0,0,0,0,0,-12,12,-8,8,0][i%10];
+  return `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
+};
+const st=document.createElement('style');document.head.append(st);
+function animCSS(){
+  st.textContent=`
+  @keyframes enIn{from{opacity:0;transform:var(--from);filter:blur(14px)}60%{filter:blur(0)}to{opacity:1;transform:none;filter:none}}
+  @keyframes enOut{to{opacity:0;transform:scale(1.08);filter:blur(10px)}}
+  @keyframes uiIn{from{opacity:0;transform:var(--from);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+  #enOv{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,hsl(${AC.en*7%360} 70% 22%),#06231f 70%);cursor:pointer}
+  #enOv .lg{text-align:center;animation:enIn ${1.6/AC.sp}s ${EASE[AC.ez]} both;--from:${tf(AC.en)}}
+  #enOv .lg b{font-size:42px;color:#fff;letter-spacing:.5px;text-shadow:0 0 34px #2ee6a8}
+  #enOv .lg span{display:block;color:#ffd9a8;margin-top:6px;font-size:14px;letter-spacing:3px}
+  #enOv.out{animation:enOut .45s ease both}
+  body.animOn main .card,body.animOn main .item,body.animOn main section>*{animation:uiIn ${.7/AC.sp}s ${EASE[AC.ez]} both;--from:${tf(AC.ui)}}
+  ${Array.from({length:14},(_,i)=>`body.animOn main .card:nth-child(${i+1}),body.animOn main .item:nth-child(${i+1}){animation-delay:${i*.045/AC.sp}s}`).join('')}
+  .anBox{background:#0b352e;border:1px solid #ffffff22;border-radius:16px;padding:16px;margin:14px 0;color:#fff}
+  .anBox select,.anBox input{width:100%;margin:6px 0 12px;padding:11px;border-radius:10px;border:0;background:#06231f;color:#fff}
+  .anBox button{background:#ffb26b;border:0;border-radius:10px;padding:11px 14px;font-weight:700;margin-right:8px}`;
+  document.body.classList.toggle('animOn',!!AC.on);
+}
+function playEntrance(){
+  document.querySelector('#enOv')?.remove();
+  const o=document.createElement('div');o.id='enOv';
+  o.innerHTML=`<div class="lg"><b>Panduu MOD</b><span>${EN[AC.en].toUpperCase()}</span></div>`;
+  document.body.append(o);
+  const close=()=>{o.classList.add('out');setTimeout(()=>o.remove(),460)};
+  o.onclick=close;setTimeout(close,2100/AC.sp);
+}
+function saveAnim(){localStorage.setItem('animCfg',JSON.stringify(AC));animCSS()}
+function injectAnim(){
+  if(document.querySelector('.anBox'))return;
+  const h=[...document.querySelectorAll('h1,h2,h3')].find(e=>/admin panel/i.test(e.textContent));
+  if(!h)return;
+  const box=document.createElement('div');box.className='anBox';
+  box.innerHTML=`<h3>Animasi</h3>
+  <label>Animasi masuk (50 jenis)</label>
+  <select id="anEn">${EN.map((n,i)=>`<option value="${i}" ${i===AC.en?'selected':''}>${i+1}. ${n}</option>`).join('')}</select>
+  <label>Animasi tampilan (50 jenis)</label>
+  <select id="anUi">${UI.map((n,i)=>`<option value="${i}" ${i===AC.ui?'selected':''}>${i+1}. ${n}</option>`).join('')}</select>
+  <label>Kecepatan</label><input id="anSp" type="range" min="0.5" max="2" step="0.1" value="${AC.sp}">
+  <label>Kehalusan gerakan</label>
+  <select id="anEz">${['Halus sinematik','Membal pegas','Sangat lembut','Membal kuat'].map((n,i)=>`<option value="${i}" ${i===AC.ez?'selected':''}>${n}</option>`).join('')}</select>
+  <label><input id="anOn" type="checkbox" style="width:auto" ${AC.on?'checked':''}> Aktifkan animasi</label><br><br>
+  <button id="anPrev">Putar Pratinjau</button><button id="anSave">Simpan</button>`;
+  h.parentElement.append(box);
+  const read=()=>{AC={en:+box.querySelector('#anEn').value,ui:+box.querySelector('#anUi').value,sp:+box.querySelector('#anSp').value,ez:+box.querySelector('#anEz').value,on:box.querySelector('#anOn').checked?1:0};animCSS()};
+  box.querySelector('#anPrev').onclick=()=>{read();playEntrance()};
+  box.querySelector('#anSave').onclick=()=>{read();saveAnim();alert('Animasi tersimpan')};
+  box.onchange=read;
+}
+animCSS();
+new MutationObserver(injectAnim).observe(document.body,{childList:true,subtree:true});
+if(AC.on&&!sessionStorage.getItem('enShown')){sessionStorage.setItem('enShown','1');playEntrance()}
+</script>
