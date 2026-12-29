@@ -411,3 +411,31 @@ addEventListener('offline',()=>toast('Internet terputus'));
 (async()=>{try{const r=await fetch('data.json',{cache:'no-store'});if(r.ok)DB=await r.json()}catch{}
 const d=get('draft',null);if(d){DB=d;draftOn=true}look();if(draftOn)set('draft',DB);const sp=$('#splash div');if(sp)sp.innerHTML=logo('xl')+'<p>'+esc(S().name)+'</p>';render()})();
 </script></body></html>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyDGNKFQcHwHyQdDLKiF5jeTBdsdYbreV3Y",authDomain:"panduxmods.firebaseapp.com",projectId:"panduxmods",storageBucket:"panduxmods.firebasestorage.app",messagingSenderId:"355318053912",appId:"1:355318053912:web:01c6f1bf1e9cf98156576d"});
+const cloudDoc=firebase.firestore().doc('site/data');
+async function saveCloud(force){
+  if(!firebase.auth().currentUser)return;
+  const copy=JSON.parse(JSON.stringify(DB));
+  if(copy.settings)delete copy.settings.pass;
+  try{await cloudDoc.set({json:JSON.stringify(copy),updated:Date.now()});if(force)toast('Data tersimpan online')}catch(e){toast('Gagal simpan online: '+e.message)}
+}
+const _commit=commit,_commit_=commit_;
+commit=m=>{_commit(m);saveCloud()};
+commit_=m=>{_commit_(m);saveCloud()};
+acts.login=async()=>{
+  try{
+    await firebase.auth().signInWithEmailAndPassword('gagakpandu03@gmail.com',$('#pw').value);
+    authed=true;await saveCloud(true);render();
+  }catch(e){toast('Kata sandi salah atau login ditolak')}
+};
+cloudDoc.onSnapshot(s=>{
+  if(s.exists&&s.data().json&&!firebase.auth().currentUser){
+    try{DB=JSON.parse(s.data().json);look();render()}catch(e){}
+  }
+},e=>console.log(e));
+</script>
