@@ -439,3 +439,71 @@ cloudDoc.onSnapshot(s=>{
   }
 },e=>console.log(e));
 </script>
+
+<style>
+#bigplayer{padding:16px;border-radius:24px;background:var(--solid);border:1px solid var(--line);margin:12px 0;text-align:center}
+#bigplayer img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px}
+#bigplayer h2{margin:12px 0 2px;font-size:19px}
+#bigplayer .ctl{display:flex;justify-content:center;gap:8px;margin-top:6px}
+#bigplayer .ctl button{width:52px;height:52px;border-radius:50%;padding:0}
+#bigplayer .row2{display:flex;gap:8px;margin-top:10px}
+#bigplayer .row2 button{flex:1}
+#seek2{width:100%;min-height:40px;padding:0;background:none;border:0;accent-color:var(--accent)}
+#lyrics{white-space:pre-wrap;text-align:left;margin-top:12px;font-size:14px;line-height:1.7}
+</style>
+<script>
+// Kategori sesuai preview
+Object.keys(MC).forEach(k=>delete MC[k]);
+Object.assign(MC,{Semua:'lagu trending indonesia terbaru',Galau:'lagu galau indonesia',DJ:'dj remix indonesia terbaru',Anime:'anime opening song',Lofi:'lofi hip hop'});
+if(!MC[mchip]){mchip='Semua';mst='idle'}
+function big(){
+  const h=$('#bigplayer');if(!h)return;
+  const x=Q[qi]||mres[0];
+  if(!x){h.innerHTML='<p class="mute">Pilih lagu di bawah buat mulai muter</p>';return}
+  const fav=get('mfav',[]).some(f=>f.id===x.id);
+  const pp=Q.length?btn('toggle',playing?'pause':'play',playing?'Jeda':'Putar',1)
+    :`<button class="pri" data-m="play" data-v="res" data-i="0" aria-label="Putar">${svg('play')}</button>`;
+  h.innerHTML=`<img src="${esc(url(x.c.replace('mqdefault','hqdefault')))}" alt="Cover ${esc(x.t)}">
+  <h2 class="clamp">${esc(x.t)}</h2><small class="mute">${esc(x.a)} · ${mchip}</small>
+  <input id="seek2" type="range" max="1000" value="0" aria-label="Posisi lagu">
+  <div class="times"><small id="now2">0:00</small><small id="len2">${clock(x.d)}</small></div>
+  <div class="ctl">${btn('shuf','shuf','Acak',shuf)}${btn('prev','prev','Sebelumnya')}${pp}${btn('step1','next','Berikutnya')}${btn('rep','rep','Ulangi',rep)}</div>
+  <div class="row2"><button data-x="favcur">${fav?'❤️ Favorit':'🤍 Favorit'}</button><button data-x="lyrics">📜 Lirik</button></div>
+  <div id="lyrics"></div>`;
+}
+const _mbody=mbody; mbody=()=>{_mbody();big()};
+const _paint=paint; paint=()=>{_paint();big()};
+views.musik=()=>{
+  if(!key())return '<h1>Musik</h1><div class="g empty">🎧<h2>Musik belum diaktifkan admin</h2></div><div id="mlib"></div>';
+  needApi();setTimeout(()=>mst==='idle'?load():(mbody(),big()));
+  return `<h1>Musik</h1><input id="mcari" type="search" placeholder="Cari judul atau penyanyi..." aria-label="Cari lagu" value="${esc(mq)}">${chips(Object.keys(MC).map(x=>[x,x]),mq?'':mchip,'mc')}<div id="bigplayer"></div><h2>Playlist</h2><div id="mres"></div><div id="mlib"></div>`;
+};
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-x]');if(!b)return;
+  const x=Q[qi]||mres[0];if(!x)return;
+  if(b.dataset.x==='favcur'){
+    const f=get('mfav',[]),has=f.some(y=>y.id===x.id);
+    set('mfav',has?f.filter(y=>y.id!==x.id):[x,...f]);
+    toast(has?'Dihapus dari favorit':'Lagu disimpan');mbody();
+  }
+  if(b.dataset.x==='lyrics'){
+    const h=$('#lyrics');h.textContent='Nyari lirik...';
+    try{
+      const r=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(x.t+' '+x.a));
+      const j=await r.json(),l=j.find(y=>y.plainLyrics);
+      h.textContent=l?l.plainLyrics:'Lirik lagu ini belum ketemu.';
+    }catch{h.textContent='Gagal ambil lirik, cek internet.'}
+  }
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='seek2'){drag=true;$('#now2').textContent=clock(e.target.value/1000*(yt?.getDuration?.()||0))}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='seek2'){if(ready)yt.seekTo(e.target.value/1000*yt.getDuration(),true);drag=false}
+});
+setInterval(()=>{
+  const s=$('#seek2');if(!s||!ready||drag||!yt.getDuration)return;
+  const d=yt.getDuration()||0,t=yt.getCurrentTime()||0;
+  s.value=d?t/d*1000:0;$('#now2').textContent=clock(t);$('#len2').textContent=clock(d);
+},500);
+</script>
