@@ -843,3 +843,24 @@ document.addEventListener('click',e=>{
 },true);
 if(location.hash==='#admin')setTimeout(bukaAdmin,500);
 </script>
+
+<script>
+let tap2=0,tap2T=0;
+document.addEventListener('click',e=>{
+  if(e.clientY>100)return;
+  const now=Date.now();
+  tap2=now-tap2T<3000?tap2+1:1;
+  tap2T=now;
+  if(tap2<5)return;
+  tap2=0;
+  navigator.vibrate?.(80);
+  let info='views: '+(typeof views!=='undefined'?Object.keys(views).join(', '):'tidak ada');
+  info+='\ngo: '+typeof go+' | show: '+typeof show+' | render: '+typeof render+' | route: '+typeof route;
+  alert('Ketukan rahasia kebaca!\n'+info);
+  location.hash='admin';
+  try{go('admin')}catch{}
+  try{show('admin')}catch{}
+  try{render('admin')}catch{}
+  try{route('admin')}catch{}
+},true);
+</script>
