@@ -714,3 +714,40 @@ load=async function(){
 };
 mst='idle';
 </script>
+
+<script>
+auMode=false;auAudio.pause();auAudio.removeAttribute('src');
+['hist','fav'].forEach(k=>set(k,get(k,[]).filter(x=>!String(x.id).startsWith('au:'))));
+localStorage.removeItem('ytc');
+MC.Semua='lagu trending indonesia terbaru';
+MC.Galau='lagu galau indonesia trending';
+MC.DJ='dj remix indonesia trending';
+MC.Anime='anime opening song trending';
+MC.Lofi='lofi hip hop beats';
+const _mb=mbody;
+mbody=function(){mres=mres.filter(x=>!String(x.id).startsWith('au:'));_mb()};
+load=async function(){
+  if(!key())return;
+  const n=++seq;
+  mst='load';mbody();
+  try{
+    const p={part:'snippet',type:'video',videoCategoryId:10,videoEmbeddable:'true',regionCode:'ID',maxResults:50,q:mq||MC[mchip]};
+    if(!mq)p.order='viewCount';
+    const f=await api('search',p);
+    const v=f.length?await api('videos',{part:'snippet,contentDetails,status',id:f.map(x=>x.id.videoId).join()}):[];
+    const seen=new Set();
+    const l=v.filter(x=>x.status?.embeddable!==false)
+      .map(x=>({id:x.id,t:tidy(x.snippet.title),a:dec(x.snippet.channelTitle).replace(/ - Topic$/,''),d:dur(x.contentDetails.duration),c:x.snippet.thumbnails.medium.url}))
+      .filter(x=>x.d>=45&&x.d<=900&&!seen.has(x.id)&&seen.add(x.id));
+    if(n!==seq)return;
+    mres=l;mst='ok';
+    const h=$('#mhead');if(h)h.textContent=mq?`Hasil pencarian "${mq}" · ${l.length} lagu`:`Playlist ${mchip} · ${l.length} lagu trending`;
+  }catch(e){
+    if(n!==seq)return;mst='err';
+    merr=!navigator.onLine||e instanceof TypeError?'Internet terputus atau YouTube tidak bisa dihubungi.':e.message;
+  }
+  mbody();
+};
+mst='idle';mres=[];Q=Q.filter(x=>!String(x.id).startsWith('au:'));base=base.filter(x=>!String(x.id).startsWith('au:'));
+if(location.hash.includes('musik'))load();
+</script>
