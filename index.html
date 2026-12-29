@@ -563,3 +563,46 @@ setInterval(()=>{
   s.value=d?t/d*1000:0;$('#now2').textContent=clock(t);$('#len2').textContent=clock(d);
 },500);
 </script>
+
+
+<script>
+function doSearch(){
+  const v=$('#mcari').value.trim();
+  if(!v)return toast('Ketik judul atau penyanyi dulu');
+  mq=v;load();
+}
+load=async function(){
+  if(!key())return;
+  const n=++seq,k='v2:'+(mq||mchip),c=get('ytc',{});
+  if(c[k]&&Date.now()-c[k].t<864e5){mres=c[k].l;mst='ok';return mbody()}
+  mst='load';mbody();
+  try{
+    const detail={part:'snippet,contentDetails,status'};
+    const f=await api('search',{part:'snippet',type:'video',videoCategoryId:10,videoEmbeddable:'true',regionCode:'ID',maxResults:50,q:mq||MC[mchip]});
+    const v=f.length?await api('videos',{...detail,id:f.map(x=>x.id.videoId).join()}):[];
+    const seen=new Set();
+    const l=v.filter(x=>x.status?.embeddable!==false)
+      .map(x=>({id:x.id,t:tidy(x.snippet.title),a:dec(x.snippet.channelTitle).replace(/ - Topic$/,''),d:dur(x.contentDetails.duration),c:x.snippet.thumbnails.medium.url}))
+      .filter(x=>x.d>=45&&!seen.has(x.id)&&seen.add(x.id));
+    c[k]={t:Date.now(),l};set('ytc',Object.fromEntries(Object.entries(c).slice(-15)));
+    if(n!==seq)return;
+    mres=l;mst='ok';
+    const h=$('#mhead');if(h)h.textContent=mq?`Hasil pencarian "${mq}" · ${l.length} lagu`:`Playlist ${mchip} · ${l.length} lagu`;
+  }catch(e){
+    if(n!==seq)return;mst='err';
+    merr=!navigator.onLine||e instanceof TypeError?'Internet terputus atau YouTube tidak bisa dihubungi.':e.message;
+  }
+  mbody();
+};
+views.musik=()=>{
+  if(!key())return '<h1>Musik</h1><div class="g empty">🎧<h2>Musik belum diaktifkan admin</h2></div><div id="mlib"></div>';
+  needApi();setTimeout(()=>mst==='idle'?load():(mbody(),bigPlayer()));
+  return `<h1>Musik</h1><div class="flex"><input id="mcari" type="search" placeholder="Cari judul atau penyanyi..." aria-label="Cari lagu" value="${esc(mq)}" style="flex:1"><button class="pri" data-x="searchbtn">Cari</button></div>${chips(Object.keys(MC).map(x=>[x,x]),mq?'':mchip,'mc')}<div id="bigplayer"></div><h2 id="mhead">Playlist</h2><div id="mres"></div><div id="mlib"></div>`;
+};
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-x="searchbtn"]'))doSearch();
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.id==='mcari'&&e.key==='Enter'){e.preventDefault();doSearch()}
+});
+</script>
