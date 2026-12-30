@@ -969,3 +969,46 @@ if(C.ann&&!sessionStorage.getItem('ann2')){
   d.onclick=()=>d.remove();document.body.append(d);setTimeout(()=>d.remove(),6000);
 }
 </script>
+
+<script>
+const _al=window.alert;
+window.alert=m=>{if(String(m).includes('Ketukan rahasia'))return;_al(m)};
+openAdm=()=>{try{render('admin')}catch{location.hash='admin'}};
+function admFitur(){
+  if(document.querySelector('#admFiturBox'))return;
+  const h=[...document.querySelectorAll('h1,h2,h3')].find(e=>/admin/i.test(e.textContent));
+  if(!h)return;
+  const opts=(arr,v)=>arr.map((n,i)=>`<option value="${i}" ${i===v?'selected':''}>${i+1}. ${n}</option>`).join('');
+  const box=document.createElement('div');
+  box.id='admFiturBox';
+  box.style.cssText='background:#10101e;color:#fff;border:1px solid #ffffff2a;border-radius:18px;padding:16px;margin:16px 0;font-family:system-ui';
+  box.innerHTML=`<h3 style="margin:0 0 12px">Animasi, Tema, dan Warna</h3>
+  <div style="display:flex;gap:6px;overflow:auto;margin-bottom:12px">
+  ${['Animasi Logo','Animasi Nama','Tema Web','Warna','Lainnya'].map((t,i)=>`<button data-t="${i}" style="flex:1;white-space:nowrap;padding:11px 8px;border:0;border-radius:12px;background:${i===0?C.cA:'#1c1c2e'};color:#fff;font-weight:700">${t}</button>`).join('')}
+  </div>
+  <div id="pv2" style="background:radial-gradient(circle at 50% 40%,${C.cA}44,#0b0b14 75%);border-radius:16px;padding:24px;text-align:center;margin-bottom:14px"></div>
+  <div data-p="0"><label>Upload logo dari folder</label><input type="file" id="fLogo2" accept="image/*" style="width:100%;margin:8px 0 12px"><label>Animasi logo (50 jenis)</label><select id="sLa2" style="width:100%;padding:12px;margin:6px 0 12px;border-radius:12px;background:#151527;color:#fff;border:1px solid #ffffff2a">${opts(LA,C.la)}</select></div>
+  <div data-p="1" hidden><label>Nama yang ditampilkan</label><input type="text" id="tName2" value="${C.name}" style="width:100%;padding:12px;margin:6px 0 12px;border-radius:12px;background:#151527;color:#fff;border:1px solid #ffffff2a;box-sizing:border-box"><label>Tulisan kecil di bawah nama</label><input type="text" id="tSub2" value="${C.sub}" style="width:100%;padding:12px;margin:6px 0 12px;border-radius:12px;background:#151527;color:#fff;border:1px solid #ffffff2a;box-sizing:border-box"><label>Animasi nama (50 jenis)</label><select id="sNa2" style="width:100%;padding:12px;margin:6px 0 12px;border-radius:12px;background:#151527;color:#fff;border:1px solid #ffffff2a">${opts(NA,C.na)}</select></div>
+  <div data-p="2" hidden><label>Tampilan web (50 jenis)</label><select id="sTh2" style="width:100%;padding:12px;margin:6px 0 12px;border-radius:12px;background:#151527;color:#fff;border:1px solid #ffffff2a">${opts(TH,C.th)}</select></div>
+  <div data-p="3" hidden><label>Warna animasi</label><input type="color" id="cA2" value="${C.cA}" style="width:100%;height:52px;border:0;background:none"><label>Warna tema</label><input type="color" id="cT2" value="${C.cT}" style="width:100%;height:52px;border:0;background:none"><label>Warna wallpaper</label><input type="color" id="cW2" value="${C.cW}" style="width:100%;height:52px;border:0;background:none"><label>Upload wallpaper dari folder</label><input type="file" id="fWall2" accept="image/*" style="width:100%;margin:8px 0"></div>
+  <div data-p="4" hidden><label>Kecepatan animasi</label><input type="range" id="rSp2" min="0.5" max="2" step="0.1" value="${C.sp}" style="width:100%"><label>Intensitas cahaya logo</label><input type="range" id="rGl2" min="0" max="120" value="${C.glow}" style="width:100%"><label>Pengumuman buat pengunjung</label><input type="text" id="tAnn2" value="${C.ann}" placeholder="Kosongkan kalau tidak ada" style="width:100%;padding:12px;margin:6px 0 12px;border-radius:12px;background:#151527;color:#fff;border:1px solid #ffffff2a;box-sizing:border-box"></div>
+  <button id="bPrev2" style="background:linear-gradient(90deg,${C.cA},${C.cT});color:#fff;border:0;border-radius:12px;padding:13px 16px;font-weight:800;margin-right:8px">Putar Pratinjau</button>
+  <button id="bSave2" style="background:linear-gradient(90deg,${C.cA},${C.cT});color:#fff;border:0;border-radius:12px;padding:13px 16px;font-weight:800">Simpan dan Terapkan</button>`;
+  (document.querySelector('main')||h.parentElement).append(box);
+  const $=s=>box.querySelector(s),pv=$('#pv2');
+  const draw=()=>{pv.innerHTML=`<div style="animation:la${C.la} ${1.5/C.sp}s cubic-bezier(.22,1,.36,1) both">${C.logo?`<img src="${C.logo}" style="width:110px;height:110px;object-fit:contain">`:`<div style="width:110px;height:110px;margin:auto;display:grid;place-items:center;font-size:60px;font-weight:900;background:linear-gradient(145deg,${C.cA},${C.cT});border-radius:28px">${(C.name[0]||'P').toUpperCase()}</div>`}</div><div style="font-size:30px;font-weight:900;margin-top:12px">${[...C.name].map((ch,i)=>`<span style="display:inline-block;animation:na${C.na} ${.9/C.sp}s ${.4+i*.06}s both">${ch===' '?'&nbsp;':ch}</span>`).join('')}</div><div style="color:${C.cA};letter-spacing:3px;font-size:11px">${C.sub}</div>`};
+  const read=()=>{C.la=+$('#sLa2').value;C.na=+$('#sNa2').value;C.th=+$('#sTh2').value;C.name=$('#tName2').value||'Panduu MOD';C.sub=$('#tSub2').value;C.cA=$('#cA2').value;C.cT=$('#cT2').value;C.cW=$('#cW2').value;C.sp=+$('#rSp2').value;C.glow=+$('#rGl2').value;C.ann=$('#tAnn2').value;applyAll();draw()};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
+    box.querySelectorAll('[data-t]').forEach(x=>x.style.background='#1c1c2e');b.style.background=C.cA;
+    box.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==b.dataset.t);
+  });
+  box.onchange=read;box.oninput=read;
+  $('#fLogo2').onchange=e=>e.target.files[0]&&readImg(e.target.files[0],d=>{C.logo=d;applyAll();draw()});
+  $('#fWall2').onchange=e=>e.target.files[0]&&readImg(e.target.files[0],d=>{C.wall=d;applyAll()});
+  $('#bPrev2').onclick=()=>{read();playEnt()};
+  $('#bSave2').onclick=()=>{read();saveC();_al('Tersimpan dan diterapkan')};
+  draw();
+}
+new MutationObserver(admFitur).observe(document.body,{childList:true,subtree:true});
+admFitur();
+</script>
