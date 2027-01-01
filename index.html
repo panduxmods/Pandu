@@ -1012,3 +1012,10 @@ function admFitur(){
 new MutationObserver(admFitur).observe(document.body,{childList:true,subtree:true});
 admFitur();
 </script>
+
+<script>
+localStorage.removeItem('panduCfg2');
+sessionStorage.clear();
+document.querySelectorAll('#ent2,#adm2,#admFiturBox,#ann2').forEach(e=>e.remove());
+document.body.style.background='';
+</script>
