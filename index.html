@@ -1062,3 +1062,15 @@ btnAdm.onclick=()=>{
 };
 document.body.append(btnAdm);
 </script>
+
+<script>
+try{btnAdm.remove()}catch{}
+try{
+  ab.style.display='block';
+  ab.style.position='fixed';
+  ab.style.right='16px';
+  ab.style.bottom='110px';
+  ab.style.zIndex='9999';
+  document.body.append(ab);
+}catch(e){alert('Tombol bawaan tidak ketemu: '+e.message)}
+</script>
