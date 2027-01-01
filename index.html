@@ -1019,3 +1019,17 @@ sessionStorage.clear();
 document.querySelectorAll('#ent2,#adm2,#admFiturBox,#ann2').forEach(e=>e.remove());
 document.body.style.background='';
 </script>
+
+<script>
+const _al2=window.alert;
+window.alert=m=>{if(String(m).includes('Ketukan rahasia'))return;_al2(m)};
+try{openAdm=()=>{}}catch{}
+try{st2.remove()}catch{}
+localStorage.removeItem('panduCfg2');
+sessionStorage.setItem('ent2','1');
+sessionStorage.setItem('enShown','1');
+const bersih=()=>document.querySelectorAll('#ent2,#adm2,#admFiturBox,#ann2').forEach(e=>e.remove());
+bersih();
+new MutationObserver(bersih).observe(document.body,{childList:true,subtree:true});
+document.body.style.removeProperty('background');
+</script>
