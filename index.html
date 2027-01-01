@@ -1045,3 +1045,20 @@ document.addEventListener('click',e=>{
   if(tapA>=5){tapA=0;try{render('admin')}catch{location.hash='admin'}}
 },true);
 </script>
+
+<script>
+const btnAdm=document.createElement('button');
+btnAdm.textContent='Admin';
+btnAdm.style.cssText='position:fixed;right:16px;bottom:110px;z-index:9999;background:#111;color:#fff;border:0;border-radius:999px;padding:14px 20px;font-weight:800;box-shadow:0 8px 24px #0005';
+btnAdm.onclick=()=>{
+  try{render('admin')}catch{}
+  setTimeout(()=>{
+    if(/halaman tidak ada/i.test(document.body.innerText)&&typeof views!=='undefined'&&views.admin){
+      const m=document.querySelector('main')||document.body;
+      m.innerHTML=typeof views.admin==='function'?views.admin():views.admin;
+      window.scrollTo(0,0);
+    }
+  },300);
+};
+document.body.append(btnAdm);
+</script>
