@@ -507,3 +507,56 @@ setInterval(()=>{
   s.value=d?t/d*1000:0;$('#now2').textContent=clock(t);$('#len2').textContent=clock(d);
 },500);
 </script>
+
+<script>
+views.musik=()=>`
+<h1>Musik</h1>
+<div style="display:flex;gap:8px;margin:12px 0">
+  <input id="msrch" type="search" placeholder="Cari judul lagu atau penyanyi..." style="flex:1;padding:14px;border-radius:14px;border:1px solid #8885;font-size:16px">
+  <button id="mgo" class="pri" style="padding:0 20px;border-radius:14px;font-weight:800">Cari</button>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+  ${['Lagu trending Indonesia','Dangdut koplo terbaru','Pop Indonesia','DJ remix','Lagu galau','Sholawat'].map(x=>`<button class="mchip" data-q="${x}" style="padding:8px 14px;border-radius:999px;border:1px solid #8885">${x}</button>`).join('')}
+</div>
+<div id="mplay"></div>
+<div id="mhasil"><p class="mute">Ketik judul lagu atau nama penyanyi, terus pencet Cari.</p></div>`;
+
+const PIPED=['https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://api.piped.yt','https://pipedapi-libre.kavin.rocks'];
+async function cariLagu(q){
+  const box=document.querySelector('#mhasil'); if(!box||!q.trim())return;
+  box.innerHTML='<p class="mute">Nyari "'+q+'"...</p>';
+  for(const base of PIPED){
+    try{
+      const r=await fetch(base+'/search?q='+encodeURIComponent(q)+'&filter=music_songs');
+      if(!r.ok)continue;
+      const j=await r.json();
+      const items=(j.items||[]).filter(x=>x.url&&x.url.includes('watch'));
+      if(!items.length)continue;
+      box.innerHTML=items.map(x=>{
+        const id=x.url.split('v=')[1];
+        const m=Math.floor((x.duration||0)/60),d=String((x.duration||0)%60).padStart(2,'0');
+        return `<div class="g box mlagu" data-id="${id}" data-t="${(x.title||'').replace(/"/g,'')}" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-bottom:10px">
+          <img src="${x.thumbnail||''}" style="width:72px;height:72px;object-fit:cover;border-radius:12px">
+          <div style="flex:1;min-width:0"><b>${x.title||''}</b><br><small class="mute">${x.uploaderName||''} · ${m}:${d}</small></div>
+          <div style="font-size:26px">▶️</div></div>`;
+      }).join('');
+      return;
+    }catch{}
+  }
+  box.innerHTML='<p class="mute">Pencarian lagi gangguan, coba lagi sebentar.</p>';
+}
+document.addEventListener('click',e=>{
+  if(e.target.id==='mgo')cariLagu(document.querySelector('#msrch').value);
+  const c=e.target.closest('.mchip'); if(c){document.querySelector('#msrch').value=c.dataset.q;cariLagu(c.dataset.q)}
+  const l=e.target.closest('.mlagu');
+  if(l){
+    document.querySelector('#mplay').innerHTML=
+    `<div class="g box" style="margin-bottom:14px"><b>${l.dataset.t}</b>
+     <iframe src="https://www.youtube.com/embed/${l.dataset.id}?autoplay=1" style="width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin-top:10px" allow="autoplay;encrypted-media" allowfullscreen></iframe></div>`;
+    window.scrollTo(0,0);
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.id==='msrch'&&e.key==='Enter')cariLagu(e.target.value);
+});
+</script>
