@@ -560,3 +560,48 @@ document.addEventListener('keydown',e=>{
   if(e.target.id==='msrch'&&e.key==='Enter')cariLagu(e.target.value);
 });
 </script>
+
+<script>
+function ambilKey(){
+  try{return (S().ytKey||'').trim()}catch{}
+  try{return (DB.settings.ytKey||'').trim()}catch{}
+  return localStorage.getItem('ytkey2')||'';
+}
+async function cariLagu(q){
+  const box=document.querySelector('#mhasil'); if(!box||!q.trim())return;
+  const key=ambilKey()||localStorage.getItem('ytkey2')||'';
+  if(!key){
+    box.innerHTML=`<div class="g box"><b>YouTube API Key belum diisi</b>
+    <p class="mute">Tempel API key lu di sini sekali aja, nanti kesimpan.</p>
+    <input id="mkey" placeholder="AIza..." style="width:100%;padding:14px;border-radius:14px;border:1px solid #8885;margin:10px 0">
+    <button id="mkeysave" class="pri wide">Simpan API Key</button></div>`;
+    return;
+  }
+  box.innerHTML='<p class="mute">Nyari "'+q+'"...</p>';
+  try{
+    const u='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=30&regionCode=ID&q='
+      +encodeURIComponent(q)+'&key='+encodeURIComponent(key);
+    const r=await fetch(u); const j=await r.json();
+    if(j.error)throw new Error(j.error.message||'API key bermasalah');
+    const items=(j.items||[]).filter(x=>x.id&&x.id.videoId);
+    if(!items.length){box.innerHTML='<p class="mute">Lagu tidak ketemu, coba kata lain.</p>';return}
+    box.innerHTML=items.map(x=>`
+      <div class="g box mlagu" data-id="${x.id.videoId}" data-t="${x.snippet.title.replace(/"/g,'')}" style="display:flex;gap:12px;align-items:center;cursor:pointer;margin-bottom:10px">
+        <img src="${x.snippet.thumbnails.medium.url}" style="width:96px;height:72px;object-fit:cover;border-radius:12px">
+        <div style="flex:1;min-width:0"><b>${x.snippet.title}</b><br><small class="mute">${x.snippet.channelTitle}</small></div>
+        <div style="font-size:26px">▶️</div>
+      </div>`).join('');
+  }catch(e){
+    box.innerHTML='<div class="g box"><b>Pencarian gagal</b><p class="mute">'+e.message+'</p>'
+      +'<p class="mute">Biasanya karena API key salah, kuota habis, atau YouTube Data API v3 belum diaktifkan di Google Cloud.</p>'
+      +'<button id="mkeyreset" class="pri wide">Ganti API Key</button></div>';
+  }
+}
+document.addEventListener('click',e=>{
+  if(e.target.id==='mkeysave'){
+    const v=document.querySelector('#mkey').value.trim();
+    if(v){localStorage.setItem('ytkey2',v);cariLagu(document.querySelector('#msrch').value||'lagu trending indonesia')}
+  }
+  if(e.target.id==='mkeyreset'){localStorage.removeItem('ytkey2');cariLagu('lagu')}
+});
+  </script>
